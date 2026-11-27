@@ -89,6 +89,7 @@
           - shfmt         # Format shell programs
           - stress-ng     # Software to stress test a computer system in various selectable ways
           - syncthing     # Continuous Replication / Cluster Synchronization Thing
+          - tea           # Command-line tool to interact with Gitea servers
           - wireshark     # network analyzer and capture tool - without graphical user interface # only cli (e.g. tshark, editcap, capinfos, ...)
           - zsh-autocomplete              # Real-time type-ahead completion for Zsh
           - zsh-autosuggestions           # Fish-like autosuggestions for zsh
