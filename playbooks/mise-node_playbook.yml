@@ -3,33 +3,51 @@
 - name: Mise - node
   hosts: localhost
   connection: local
+
   tasks:
-    - name: Mise - node - Get latest node version
-      ansible.builtin.command: mise ls-remote node --json
-      register: latest_node_version_json
-      changed_when: false
-      no_log: true # hiding output, it is very long
-
-    - name: Mise - node - Set latest node version
-      ansible.builtin.set_fact:
-        latest_node_version: "{{ (latest_node_version_json.stdout | from_json)[-1].version }}"
-
-    - name: Mise - node - Get installed node versions
-      ansible.builtin.command: mise list node --json
-      register: installed_node_versions_json
+    - name: Mise - node - Get latest LTS version
+      ansible.builtin.command:
+        argv:
+          - mise
+          - latest
+          - node@lts
+      register: latest_node_lts
       changed_when: false
 
-    - name: Mise - node - Set installed node versions
+    - name: Mise - node - Set LTS minor version
       ansible.builtin.set_fact:
-        installed_node_versions: "{{ installed_node_versions_json.stdout | from_json | json_query('[].version') }}"
+        node_lts_minor_version: >-
+          {{
+            (latest_node_lts.stdout | trim).split('.')[0:2] | join('.')
+          }}
+      # e.g.: 26.13.1 -> 26.13
 
-    - name: Mise - node - install latest node version (env_user)
-      when: latest_node_version not in installed_node_versions
-      ansible.builtin.shell: >
-        eval "$(mise activate bash)" && mise use --global node@{{ latest_node_version }}
-      args:
-        executable: /bin/bash
-      register: mise_install_result
-      changed_when: mise_install_result.rc == 0
-      failed_when:
-        - mise_install_result.rc != 0
+    - name: Mise - node - Get configured node version
+      ansible.builtin.command:
+        argv:
+          - mise
+          - config
+          - get
+          - tools.node
+      register: configured_node_version
+      changed_when: false
+      failed_when: false
+
+    - name: Mise - node - Install and configure latest LTS minor version
+      when: node_lts_minor_version | trim != configured_node_version.stdout | trim
+      ansible.builtin.command:
+        argv:
+          - mise
+          - use
+          - --global
+          - "node@{{ node_lts_minor_version | trim }}"
+      changed_when: true
+
+    - name: Mise - node - Upgrade latest LTS minor version
+      ansible.builtin.command:
+        argv:
+          - mise
+          - upgrade
+          - node
+      register: mise_node_upgrade
+      changed_when: "'Upgraded' in mise_node_upgrade.stdout"
