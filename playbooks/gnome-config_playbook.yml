@@ -143,6 +143,7 @@
           - org.gnome.TextEditor.desktop
           - net.cozic.joplin_desktop.desktop
           - com.visualstudio.code.desktop
+          - com.microsoft.VSCode.desktop
           - code.desktop
           - dev.zed.Zed.desktop
           - net.ankiweb.Anki.desktop
