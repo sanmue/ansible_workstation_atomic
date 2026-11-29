@@ -3,64 +3,55 @@
 - name: Vim plugins
   hosts: localhost
   connection: local
+  tags: vimrc
   tasks:
     - name: Vim plugins - create folder for vim plugins
-      tags: vimrc
-      # become: true
-      # become_user: "{{ ansible_facts['env']['USER'] }}"
-      ansible.builtin.command:
-        cmd: "mkdir -p /home/{{ ansible_facts['env']['USER'] }}/.vim/pack/git-plugins/start"
-      args:
-        creates: /home/{{ ansible_facts['env']['USER'] }}/.vim/pack/git-plugins/start
+      ansible.builtin.file:
+        path: "{{ ansible_facts['env']['HOME'] }}/.vim/pack/git-plugins/start"
+        state: directory
+        mode: "0755"
 
-    - name: Vim plugins - vim-ale
-      tags: vimrc
-      # become: true
-      # become_user: "{{ ansible_facts['env']['USER'] }}"
+    # - name: Vim plugins - vim-ale
+    #   ansible.builtin.git:
+    #     repo: "https://github.com/dense-analysis/ale.git"
+    #     dest: "{{ ansible_facts['env']['HOME'] }}/.vim/pack/git-plugins/start/ale"
+    #     version: "master"
+    #     update: true
+    #     depth: 1
+    #     force: true
+
+    - name: Vim plugins - install/update plugins
       ansible.builtin.git:
-        repo: "https://github.com/dense-analysis/ale.git"
-        dest: "/home/{{ ansible_facts['env']['USER'] }}/.vim/pack/git-plugins/start/ale"
-        version: "master"
+        repo: "{{ item.repo }}"
+        dest: "{{ ansible_facts['env']['HOME'] }}/.vim/pack/git-plugins/start/{{ item.dest }}"
+        version: "{{ item.version }}"
         update: true
         depth: 1
+        force: true
+      loop:
+        - name: ale
+          repo: "https://github.com/dense-analysis/ale.git"
+          dest: ale
+          version: master
 
-    - name: Vim plugins - nnn.vim
-      tags: vimrc
-      # become: true
-      # become_user: "{{ ansible_facts['env']['USER'] }}"
-      ansible.builtin.git:
-        repo: "https://github.com/mcchrish/nnn.vim"
-        dest: "/home/{{ ansible_facts['env']['USER'] }}/.vim/pack/git-plugins/start/nnn.vim"
-        version: "master"
-        update: true
-        depth: 1
+        - name: nnn.vim
+          repo: "https://github.com/mcchrish/nnn.vim"
+          dest: nnn.vim
+          version: master
 
-    - name: Vim plugins - vim-airline
-      tags: vimrc
-      # become: true
-      # become_user: "{{ ansible_facts['env']['USER'] }}"
-      ansible.builtin.git:
-        repo: "https://github.com/vim-airline/vim-airline.git"
-        dest: "/home/{{ ansible_facts['env']['USER'] }}/.vim/pack/git-plugins/start/vim-airline"
-        version: "master"
-        update: true
+        - name: vim-airline
+          repo: "https://github.com/vim-airline/vim-airline.git"
+          dest: vim-airline
+          version: master
 
-    - name: Vim plugins - vim-fugitive
-      tags: vimrc
-      # become: true
-      # become_user: "{{ ansible_facts['env']['USER'] }}"
-      ansible.builtin.git:
-        repo: "https://github.com/tpope/vim-fugitive.git"
-        dest: "/home/{{ ansible_facts['env']['USER'] }}/.vim/pack/git-plugins/start/vim-fugitive"
-        version: "master"
-        update: true
+        - name: vim-fugitive
+          repo: "https://github.com/tpope/vim-fugitive.git"
+          dest: vim-fugitive
+          version: master
 
-    - name: Vim plugins - undotree (git) (all)
-      tags: vimrc
-      # become: true
-      # become_user: "{{ ansible_facts['env']['USER'] }}"
-      ansible.builtin.git:
-        repo: "https://github.com/mbbill/undotree.git"
-        dest: "/home/{{ ansible_facts['env']['USER'] }}/.vim/pack/git-plugins/start/undotree"
-        version: "master"
-        update: true
+        - name: undotree
+          repo: "https://github.com/mbbill/undotree.git"
+          dest: undotree
+          version: master
+      loop_control:
+        label: "{{ item.name }}"
