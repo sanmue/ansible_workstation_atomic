@@ -13,7 +13,13 @@
         state: directory
         mode: '0755'
 
+    - name: Papirus icon theme - check existing installation
+      ansible.builtin.stat:
+        path: "{{ icon_dir }}/Papirus/index.theme"
+      register: papirus_installed
+
     - name: Papirus icon theme - download install script
+      when: not papirus_installed.stat.exists
       ansible.builtin.get_url:
         url: https://git.io/papirus-icon-theme-install
         dest: /tmp/papirus-icon-theme-install.sh
