@@ -4,10 +4,8 @@
   hosts: localhost
   connection: local
   vars:
-    icon_dir: "{{ ansible_facts['env']['HOME'] }}/.icons"
+    icon_dir: "{{ ansible_facts['env']['HOME'] }}/.local/share/icons"
     extra_themes: "Papirus-Dark Papirus-Light"
-    # destdir: 'DESTDIR="$HOME/.icons"'
-    # extra_themes: 'EXTRA_THEMES="Papirus-Dark Papirus-Light"'
   tasks:
     - name: Papirus icon theme - make sure target directory for icon theme exists
       ansible.builtin.file:
@@ -23,15 +21,14 @@
 
     - name: Papirus icon theme - execute install script
       ansible.builtin.command: /tmp/papirus-icon-theme-install.sh
-      # ansible.builtin.command: "{{ destdir }} {{ extra_themes }} /tmp/papirus-icon-theme-install.sh"
       environment:
         DESTDIR: "{{ icon_dir }}"
         EXTRA_THEMES: "{{ extra_themes }}"
       args:
-        creates: "{{ icon_dir }}/Papirus"
-        # creates: "{{ ansible_facts['env']['HOME'] }}/.icons/Papirus"
-      register: papirus_install
-      changed_when:
-        # - "'Done!' in papirus_install.stdout"
-        - papirus_install.rc == 0
-      failed_when: papirus_install.rc != 0
+        creates: "{{ icon_dir }}/Papirus/index.theme"
+
+    - name: GNOME - set Papirus-Dark icon theme
+      community.general.dconf:
+        key: /org/gnome/desktop/interface/icon-theme
+        value: "'Papirus-Dark'"
+        state: present
