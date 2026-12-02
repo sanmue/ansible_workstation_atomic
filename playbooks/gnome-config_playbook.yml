@@ -180,20 +180,20 @@
           - /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom6/
           - /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom7/
 
-    - name: Gnome config - dconf - keyboard shortcut - vicinae toggle - name
-      community.general.dconf:
-        key: "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom7/name"
-        value: "'Vicinae'"
-        state: present
+    # - name: Gnome config - dconf - keyboard shortcut - vicinae toggle - name
+    #   community.general.dconf:
+    #     key: "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom7/name"
+    #     value: "'Vicinae'"
+    #     state: present
 
-    - name: Gnome config - dconf - keyboard shortcut - vicinae toggle - command
-      community.general.dconf:
-        key: "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom7/command"
-        value: "'vicinae toggle'"
-        state: present
+    # - name: Gnome config - dconf - keyboard shortcut - vicinae toggle - command
+    #   community.general.dconf:
+    #     key: "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom7/command"
+    #     value: "'vicinae toggle'"
+    #     state: present
 
-    - name: Gnome config - dconf - keyboard shortcut - vicinae toggle - binding (CTRL+Space)
-      community.general.dconf:
-        key: "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom7/binding"
-        value: "'<Control><Alt>space'"
-        state: present
+    # - name: Gnome config - dconf - keyboard shortcut - vicinae toggle - binding (CTRL+Space)
+    #   community.general.dconf:
+    #     key: "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom7/binding"
+    #     value: "'<Control><Alt>space'"
+    #     state: present
