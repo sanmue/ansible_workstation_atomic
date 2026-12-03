@@ -68,6 +68,7 @@
         paths: "{{ ansible_facts['env']['HOME'] }}"
         patterns: ".zshrc.*.bak"
         file_type: file
+        hidden: true
       register: zshrc_backups
 
     - name: Zsh config - debug backup retention

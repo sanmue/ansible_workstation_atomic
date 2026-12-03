@@ -32,6 +32,7 @@
         paths: "{{ ansible_facts['env']['HOME'] }}"
         patterns: ".bashrc.*.bak"
         file_type: file
+        hidden: true
       register: bashrc_backups
 
     - name: Bash config - debug backup retention
