@@ -8,8 +8,6 @@
       ansible.builtin.file:
         path: "{{ ansible_facts['env']['HOME'] }}/.config/ghostty"
         state: directory
-        owner: "{{ env_user }}"
-        group: "{{ env_user }}"
         mode: '0755'
 
     - name: Gnome - ghostty - config - create config file
@@ -17,8 +15,6 @@
         path: "{{ ansible_facts['env']['HOME'] }}/.config/ghostty/config.ghostty"
         create: true
         backup: true
-        owner: "{{ env_user }}"
-        group: "{{ env_user }}"
         mode: '0755'
         marker: "### {mark} 'Ghostty' ANSIBLE MANAGED BLOCK ###"
         block: |
