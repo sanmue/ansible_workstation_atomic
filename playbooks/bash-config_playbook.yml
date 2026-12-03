@@ -3,11 +3,13 @@
 - name: Bash config
   hosts: localhost
   connection: local
+  tags: shellrc
+
   vars:
     shellrc_backup_retention_number: 10
+
   tasks:
     - name: Bash config - create bashrc file (env_user)
-      tags: shellrc
       ansible.builtin.file:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         state: touch
@@ -32,19 +34,24 @@
         file_type: file
       register: bashrc_backups
 
+    - name: Bash config - debug backup retention
+      ansible.builtin.debug:
+        msg:
+          - "Gefundene Backups: {{ bashrc_backups.matched }}"
+          - "Zu löschende Backups: {{ [bashrc_backups.matched | int - shellrc_backup_retention_number, 0] | max }}"
+
     - name: Bash config - remove old .bashrc backup files (env_user)
       ansible.builtin.file:
         path: "{{ item.path }}"
         state: absent
       loop: >-
         {{
-          (bashrc_backups.files | sort(attribute='mtime', reverse=true))[shellrc_backup_retention_number:]
+          (bashrc_backups.files | sort(attribute='path', reverse=true))[shellrc_backup_retention_number:]
         }}
       loop_control:
         label: "{{ item.path }}"
 
     - name: Bash config - Insert/Update additional paths and config - homebrew (env_user)
-      tags: shellrc
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -62,7 +69,6 @@
           fi
 
     - name: Bash config - Insert/Update additional paths and config - starship shell prompt (env_user)
-      tags: shellrc
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -83,7 +89,6 @@
           fi
 
     - name: Bash config - additional EXPORTS (env_user)
-      tags: shellrc
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -124,7 +129,6 @@
           fi
 
     - name: Bash config - custom alias definitions (env_user)
-      tags: shellrc
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -173,7 +177,6 @@
           fi
 
     - name: Bash config - custom alias definitions - mount pCloud (env_user)
-      tags: shellrc
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -187,7 +190,6 @@
           fi
 
     - name: Bash config - custom alias definitions - pip install or upgrade modules in requirements.txt (env_user)
-      tags: shellrc
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -206,7 +208,6 @@
         # replaced by tag uppipuv
 
     - name: Bash config - custom alias definitions - direnv for uv init (env_user)
-      tags: shellrc
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -221,7 +222,6 @@
           fi
 
     - name: Bash config - custom alias definitions - tasks of ansible playbook using 'tags' (env_user)
-      tags: shellrc
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -254,7 +254,6 @@
           fi
 
     - name: Bash config - custom alias definitions - 'zoxide' (env_user)
-      tags: shellrc
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -273,7 +272,6 @@
           fi
 
     - name: Bash config - custom alias definitions - 'clamdscan' (env_user)
-      tags: shellrc
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -287,7 +285,6 @@
           fi
 
     - name: Bash config - Insert/Update additional paths and config - default editor (env_user)
-      tags: shellrc
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -303,7 +300,6 @@
           fi
 
     - name: Bash config - Insert/Update additional paths and config - user-bin (env_user)
-      tags: shellrc
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -317,7 +313,6 @@
           fi
 
     - name: Bash config - Insert/Update additional paths and config - mise (User,all)
-      tags: shellrc
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -331,7 +326,6 @@
           fi
 
     - name: Bash config - Insert/Update additional paths and config - uv (env_user)
-      tags: shellrc
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -346,7 +340,6 @@
           fi
 
     - name: Bash config - Insert/Update additional paths and config - zoxide (env_user)
-      tags: shellrc
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -362,7 +355,6 @@
           fi
 
     - name: Bash config - Insert/Update additional paths and config - SSHClick (env_user)
-      tags: shellrc
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -377,7 +369,6 @@
 
     # https://wiki.archlinux.org/title/Systemd/User#PATH
     - name: Bash config - systemd user import-environment (env_user)
-      tags: shellrc
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -390,7 +381,6 @@
 
     # https://github.com/direnv/direnv/blob/master/docs/hook.md
     - name: Bash config - direnv hook (env_user)
-      tags: shellrc
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -405,7 +395,6 @@
 
     # https://docs.atuin.sh/latest/guide/installation/#installing-the-binary
     - name: Bash config - atuin (env_user)
-      tags: shellrc
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false

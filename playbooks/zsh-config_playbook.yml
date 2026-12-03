@@ -70,13 +70,19 @@
         file_type: file
       register: zshrc_backups
 
+    - name: Zsh config - debug backup retention
+      ansible.builtin.debug:
+        msg:
+          - "Gefundene Backups: {{ zshrc_backups.matched }}"
+          - "Zu löschende Backups: {{ [zshrc_backups.matched | int - shellrc_backup_retention_number, 0] | max }}"
+
     - name: Zsh config - remove old .zshrc backup files (env_user)
       ansible.builtin.file:
         path: "{{ item.path }}"
         state: absent
       loop: >-
         {{
-          (zshrc_backups.files | sort(attribute='mtime', reverse=true))[shellrc_backup_retention_number:]
+          (zshrc_backups.files | sort(attribute='path', reverse=true))[shellrc_backup_retention_number:]
         }}
       loop_control:
         label: "{{ item.path }}"
