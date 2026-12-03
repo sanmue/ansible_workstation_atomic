@@ -75,6 +75,11 @@
 - name: Import Zsh configuration playbook
   ansible.builtin.import_playbook: playbooks/zsh-config_playbook.yml
 
+- name: Import Ghostty configuration playbook
+  ansible.builtin.import_playbook: playbooks/ghostty-config_playbook.yml
+  when:
+    - ghostty_available
+
 # ### -----
 # ### Fonts
 # ### ------

@@ -28,6 +28,8 @@
     # ### Applications
     # ### ------------
 
+    # ### Ptyxis ------------
+
     - name: Ansible facts - check if Ptyxis is available
       ansible.builtin.command:
         cmd: sh -c 'command -v ptyxis'
@@ -38,3 +40,16 @@
     - name: Ansible facts - set Ptyxis availability
       ansible.builtin.set_fact:
         ptyxis_available: "{{ ptyxis_check.rc == 0 }}"
+
+    # ### Ghostty ------------
+
+    - name: Ansible facts - check if Ghostty is available
+      ansible.builtin.command:
+        cmd: sh -c 'command -v ghostty'
+      register: ghostty_check
+      changed_when: false
+      failed_when: false
+
+    - name: Ansible facts - set Ghostty availability
+      ansible.builtin.set_fact:
+        ghostty_available: "{{ ghostty_check.rc == 0 }}"

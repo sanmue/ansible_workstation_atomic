@@ -1,0 +1,106 @@
+---
+
+- name: Gnome - ghostty - config
+  hosts: localhost
+  connection: local
+  tasks:
+    - name: Gnome - ghostty - config - create config folder
+      ansible.builtin.file:
+        path: "{{ ansible_facts['env']['HOME'] }}/.config/ghostty"
+        state: directory
+        owner: "{{ env_user }}"
+        group: "{{ env_user }}"
+        mode: '0755'
+
+    - name: Gnome - ghostty - config - create config file
+      ansible.builtin.blockinfile:
+        path: "{{ ansible_facts['env']['HOME'] }}/.config/ghostty/config.ghostty"
+        create: true
+        backup: true
+        owner: "{{ env_user }}"
+        group: "{{ env_user }}"
+        mode: '0755'
+        marker: "### {mark} 'Ghostty' ANSIBLE MANAGED BLOCK ###"
+        block: |
+          # ----------  Clipboard ----------
+
+          #trims trailing spaces only when copied FROM terminal, NOT when pasting INTO the terminal:
+          clipboard-trim-trailing-spaces = true
+          clipboard-paste-protection = true
+
+          # ---------- Scrollback ----------
+
+          scrollback-limit = 8192
+
+          # ---------- Font ----------
+
+          font-family = JetBrainsMonoNL Nerd Font
+          #font-family = FiraCode Nerd Font Ret
+          #font-family = JetBrainsMonoNL NFP Medium
+          font-size = 13
+
+          # ---------- Theme, colors ----------
+
+          # Bluefin Dakota default:
+          #theme = light:Catppuccin Latte,dark:Catppuccin Mocha
+          # - other dark themes: Analyzed Dark, Violet Dark, Vacuum Tube, Vaporwave Sunset, Possessed Toaster, 
+          #                      Sunset Strip, Midnight Arcade, Operator Mono Dark, Night Lion V2
+
+          theme = light:Catppuccin Latte,dark:Blue Matrix
+          palette = 0=#668FAF
+
+          # ---------- Contrast ----------
+
+          minimum-contrast = 1.5
+
+          # ---------- Window ----------
+
+          # Style the header bar with Ghostty's theme colors so the top bar
+          # blends with the terminal window    # 'ghostty': only Linux
+          window-theme = ghostty
+
+          # Show current working directory in the window subtitle    # only supported on GTK
+          window-subtitle = working-directory
+
+          # Extend the terminal background color into the window padding for a seamless look
+          window-padding-color = extend
+          window-padding-balance = true
+          window-padding-x = 2
+          window-padding-y = 2
+
+          window-width = 100
+          window-height = 36
+
+          # Disable the resize overlay - GNOME apps don't show these
+          resize-overlay = never
+
+          # ---------- Mouse ----------
+
+          # Hide the mouse pointer while typing, matching GNOME Terminal and Ptyxis behavior
+          mouse-hide-while-typing = true
+
+          # ---------- Instance ----------
+
+          # Run as a single GTK instance, consistent with GNOME app conventions
+          gtk-single-instance = true
+
+          # ---------- Keybindings ----------
+
+          # F11 is the GNOME standard for fullscreen (overrides Ghostty's Ctrl+Enter default)
+          keybind = f11=toggle_fullscreen
+          
+          # ---------- Command ----------
+
+          # Send a desktop notification when a command finishes in an unfocused window
+          # useful for long distrobox builds
+          notify-on-command-finish = unfocused
+          notify-on-command-finish-action = no-bell,notify
+
+          # ---------- Shell-integration - SSH - Terminfo ----------
+
+          # - Fix Warning / Error Message when SSH connect to other machines that do not have Ghostty's terminfo entry
+          # - https://ghostty.org/docs/help/terminfo#ssh
+          # - https://ghostty.org/docs/config/reference#shell-integration-features
+          shell-integration-features = ssh-terminfo
+          shell-integration-features = ssh-env
+          # Ghostty will try to install the terminfo entry first and use the fallback if installation failed
