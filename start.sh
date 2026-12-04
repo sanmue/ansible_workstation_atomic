@@ -224,12 +224,8 @@ fi
 ### --------------------
 
 # ### Virtualization
-if [[ "${ID}" = "bluefin-dakota" ]]; then
+if [[ "${ID:-}" == "bluefin-dakota" || "${VARIANT_ID:-}" == "utah" ]]; then
     ujust setup-virtualization
-fi
-
-if [[ "${VARIANT_ID}" = "utah" ]]; then
-    ujust setup-vms
 fi
 
 echo -e "\n\e[0;33mScript finished.\e[0m"
