@@ -49,7 +49,16 @@
       register: ghostty_check
       changed_when: false
       failed_when: false
+    
+    # Utah: ghostty installed via flatpak (tuna-os)
+    - name: Ansible facts - check if Ghostty Flatpak is available
+      ansible.builtin.command:
+        cmd: flatpak info com.mitchellh.ghostty
+      register: ghostty_flatpak_check
+      changed_when: false
+      failed_when: false
 
     - name: Ansible facts - set Ghostty availability
       ansible.builtin.set_fact:
-        ghostty_available: "{{ ghostty_check.rc == 0 }}"
+        ghostty_available: >-
+          {{ ghostty_check.rc == 0 or ghostty_flatpak_check.rc == 0 }}
