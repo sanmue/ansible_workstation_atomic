@@ -49,7 +49,7 @@
       register: ghostty_check
       changed_when: false
       failed_when: false
-    
+
     # Utah: ghostty installed via flatpak (tuna-os)
     - name: Ansible facts - check if Ghostty Flatpak is available
       ansible.builtin.command:

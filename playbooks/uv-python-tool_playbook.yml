@@ -55,7 +55,7 @@
       loop: "{{ uv_python_tools }}"
       register: uv_tool_install
       changed_when: "'Installed' in uv_tool_install.stderr"
-    # oder: cmd: "uv tool install {{ item }}"
+      # oder: cmd: "uv tool install {{ item }}"
 
     - name: Uv Python tool - upgrade all
       ansible.builtin.command:

@@ -39,7 +39,7 @@
 
           # Bluefin Dakota default:
           #theme = light:Catppuccin Latte,dark:Catppuccin Mocha
-          # - other dark themes: Analyzed Dark, Violet Dark, Vacuum Tube, Vaporwave Sunset, Possessed Toaster, 
+          # - other dark themes: Analyzed Dark, Violet Dark, Vacuum Tube, Vaporwave Sunset, Possessed Toaster,
           #                      Sunset Strip, Midnight Arcade, Operator Mono Dark, Night Lion V2
 
           theme = light:Catppuccin Latte,dark:Blue Matrix
@@ -84,7 +84,7 @@
 
           # F11 is the GNOME standard for fullscreen (overrides Ghostty's Ctrl+Enter default)
           keybind = f11=toggle_fullscreen
-          
+
           # ---------- Command ----------
 
           # Send a desktop notification when a command finishes in an unfocused window
