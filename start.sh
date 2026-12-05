@@ -82,7 +82,7 @@ uv tool install \
     --with jmespath \
     --with psutil \
     ansible-core
-    # --with packaging # ansible pipx module not used, which would need 'packaging'
+# --with packaging # ansible pipx module not used, which would need 'packaging'
 
 # commented out completely, since nothing left needed at this point
 # # since requirements file is now quite small, just install all containing python libraries now:
@@ -119,7 +119,7 @@ if command -v rpm-ostree && [[ "${NAME}" = "Fedora Linux" ]]; then
     # fi
 
     if ! command -v vim >/dev/null 2>&1; then
-        echo "- installing vim"        # 'vim-minimal' integrated by default
+        echo "- installing vim" # 'vim-minimal' integrated by default
         sudo rpm-ostree install vim
     fi
 
@@ -133,7 +133,7 @@ if command -v rpm-ostree && [[ "${NAME}" = "Fedora Linux" ]]; then
     if ! command -v virsh >/dev/null 2>&1; then
         echo "- installing virtualization packages"
         sudo rpm-ostree install virt-install libvirt-daemon libvirt-daemon-common libvirt-daemon-config-network libvirt-daemon-kvm \
-        libvirt-daemon-driver-qemu qemu-kvm   guestfs-tools   virt-manager virt-viewer # \
+            libvirt-daemon-driver-qemu qemu-kvm guestfs-tools virt-manager virt-viewer # \
         # cockpit-machines cockpit-networkmanager cockpit-ostree cockpit-podman cockpit-selinux cockpit-storaged cockpit-system
     fi
 
@@ -141,7 +141,7 @@ if command -v rpm-ostree && [[ "${NAME}" = "Fedora Linux" ]]; then
     # # Visual Studio Code # because of restrictions when installing as flatpak app
     # if ! command -v code >/dev/null 2>&1; then
     #     echo "- installing Visual Studio Code"
-    #     curl -o /tmp/vscode.repo https://packages.microsoft.com/yumrepos/vscode/config.repo 
+    #     curl -o /tmp/vscode.repo https://packages.microsoft.com/yumrepos/vscode/config.repo
     #     sudo install -o 0 -g 0 -m644 /tmp/vscode.repo /etc/yum.repos.d/vscode.repo
     #     sudo rpm-ostree install code
     # fi
@@ -151,7 +151,7 @@ if command -v rpm-ostree && [[ "${NAME}" = "Fedora Linux" ]]; then
         echo "**********"
         echo "* REBOOT *"
         echo "**********"
-        
+
         echo -e "\n!!! Reboot needed, press ENTER to reboot the system. Start this script after reboot again !!!"
         touch "${STARTSCRIPT_REBOOT_FLAG}"
         read -r
@@ -168,7 +168,7 @@ if command -v rpm-ostree && [[ "${NAME}" = "Fedora Linux" ]]; then
         if ! groups "$USER" | grep -q '\blibvirt\b'; then
             echo -e "\n- adding current user '$USER' to 'libvirt' group"
             grep -E '^libvirt:' /usr/lib/group | sudo tee -a /etc/group && sudo usermod -aG libvirt "$USER"
-        
+
             # -------------------------------------------------------------------------
             echo "**********"
             echo -e "\n!!! Reboot needed, press ENTER to reboot the system. Start this script after reboot again !!!"
@@ -178,7 +178,6 @@ if command -v rpm-ostree && [[ "${NAME}" = "Fedora Linux" ]]; then
         fi
     fi
 fi
-
 
 ### --------------------
 ### Ansible Playbook
@@ -194,8 +193,8 @@ fi
 playbook_error=0
 if [[ "${executePlaybook}" = "y" ]]; then
     if ansible-playbook "${playbook}" -vv -K; then
-    #if ansible-playbook "${playbook}" --ask-vault-pass -vv -K; then
-    #if ansible-playbook "${playbook}" -vv -K --vault-password-file="${vaultpasswordfile}"; then
+        #if ansible-playbook "${playbook}" --ask-vault-pass -vv -K; then
+        #if ansible-playbook "${playbook}" -vv -K --vault-password-file="${vaultpasswordfile}"; then
         echo "Playbook '${playbook}' with its sub-playbooks finished."
     else
         playbook_error=1

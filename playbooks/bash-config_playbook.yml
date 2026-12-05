@@ -15,7 +15,7 @@
         state: touch
         owner: "{{ ansible_facts['env']['USER'] }}"
         group: "{{ ansible_facts['env']['USER'] }}"
-        mode: u=rw,g=r,o=r
+        mode: u=rw,g=r,o=
         modification_time: preserve
         access_time: preserve
 

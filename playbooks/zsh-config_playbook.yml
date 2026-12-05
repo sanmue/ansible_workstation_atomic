@@ -34,16 +34,30 @@
     #   when:
     #     - zshrc_user.stat.exists
 
-    # zsh creates file 'chpwd-recent-dirs' there:
-    - name: Zsh config - create home-.local-share-zsh folder if it does not exist (env_user)
+    # zsh creates file 'chpwd-recent-dirs' there
+    - name: Zsh config - create home-local-share-zsh folder if it does not exist (env_user)
       tags: shellrc
       ansible.builtin.file:
         path: "{{ ansible_facts['env']['HOME'] }}/.local/share/zsh"
         owner: "{{ ansible_facts['env']['USER'] }}"
         group: "{{ ansible_facts['env']['USER'] }}"
-        mode: u=rw,g=r,o=r
+        mode: u=rwx,g=rx,o=
         state: directory
         modification_time: preserve
+        access_time: preserve
+
+    # setting "~/.local/share/zsh" to "u=rwx" (+x: to see content of folder) and "chpwd-recent-dirs" to "u=rw" and owner 'env' 'USER' prevents error message:
+    # chpwd_recent_filehandler:29: permission denied: ~/.local/share/zsh/chpwd-recent-dirs
+    - name: Zsh config - create chpwd-recent-dirs file if it does not exist (env_user)
+      tags: shellrc
+      ansible.builtin.file:
+        path: "{{ ansible_facts['env']['HOME'] }}/.local/share/zsh/chpwd-recent-dirs"
+        owner: "{{ ansible_facts['env']['USER'] }}"
+        group: "{{ ansible_facts['env']['USER'] }}"
+        mode: u=rw,g=r,o=
+        state: touch
+        modification_time: preserve
+        access_time: preserve
 
     - name: Zsh config - create .zshrc if it does not exist (env_user)
       tags: shellrc
@@ -51,11 +65,12 @@
         path: "{{ ansible_facts['env']['HOME'] }}/.zshrc"
         owner: "{{ ansible_facts['env']['USER'] }}"
         group: "{{ ansible_facts['env']['USER'] }}"
-        mode: u=rw,g=r,o=r
+        mode: u=rw,g=r,o=
         state: touch
         modification_time: preserve
+        access_time: preserve
 
-    # disadvantage: also creates a backup if nothing changed # Alternative: everything in ONE blockinfile task
+    # disadvantage: creates backup if nothing changed # Alternative: ONE ansible.builtin.blockinfile - task with backup: true
     - name: Zsh config - backup existing .zshrc (env_user)
       ansible.builtin.copy:
         src: "{{ ansible_facts['env']['HOME'] }}/.zshrc"
