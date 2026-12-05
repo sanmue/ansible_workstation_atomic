@@ -225,6 +225,15 @@ fi
 # ### Virtualization
 if [[ "${ID:-}" == "bluefin-dakota" || "${VARIANT_ID:-}" == "utah" ]]; then
     ujust setup-virtualization
+
+    if grep -q '^libvirt:' /etc/group; then
+        if ! groups "${USER}" | grep -qw libvirt; then
+            echo -e "\nadding '${USER}' to libvirt group"
+            sudo usermod -aG libvirt "${USER}"
+        fi
+    else
+        echo "'libvirt' not in '/etc/group'. Can't add '${USER}' to 'libvirt' group."
+    fi
 fi
 
 echo -e "\n\e[0;33mScript finished.\e[0m"
