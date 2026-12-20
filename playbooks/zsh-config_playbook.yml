@@ -326,15 +326,15 @@
           alias free='free -m'    # Show sizes in MB
 
           # File and Dir colors for ls and other outputs, ls + eza/exa options
-          export LS_OPTIONS='--color=auto --group-directories-first'
-          export EZA_OPTIONS='--icons --group --time-style=long-iso'  # '--group' und '--time-style' nur bei '-l'; dann schon dabe
+          LS_OPTIONS=(--color=auto --group-directories-first)  # Zsh-Array
+          EZA_OPTIONS=(--icons --group --time-style=long-iso)  # Zsh-Array  # '--group' und '--time-style' nur bei '-l'; dann schon dabei
           eval "$(dircolors -b)"
 
           # ls -> eza oder exa - list directory contents
           if command -v eza >/dev/null 2>&1; then
-              alias ls='eza $LS_OPTIONS $EZA_OPTIONS'
+              alias ls='eza ${LS_OPTIONS[@]} ${EZA_OPTIONS[@]}'
           elif command -v exa >/dev/null 2>&1; then
-              alias ls='exa $LS_OPTIONS $EZA_OPTIONS'
+              alias ls='exa $LS_OPTIONS ${EZA_OPTIONS[@]}'
           else
               alias ls='ls $LS_OPTIONS'
           fi
