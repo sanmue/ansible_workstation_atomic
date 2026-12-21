@@ -427,7 +427,7 @@
           # ------------------
           # if 'direnv' and 'uv' are installed, create a .envrc file containing/adding 'layout uv'
           if command -v direnv >/dev/null 2>&1 && command -v uv >/dev/null 2>&1; then
-            alias direnvuv='if [[ ! -f .envrc ]]; then touch .envrc; fi; grep -q "^layout uv$" .envrc || echo "layout uv" >> .envrc'; direnv allow;
+            alias direnvuv='if [[ ! -f .envrc ]]; then touch .envrc; fi; grep -q "^layout uv$" .envrc || echo "layout uv" >> .envrc; direnv allow;'
           fi
 
     - name: Zsh config - custom alias definitions - tasks of ansible playbook using 'tags' (env_user)
