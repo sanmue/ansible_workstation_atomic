@@ -34,6 +34,15 @@
     #   when:
     #     - zshrc_user.stat.exists
 
+    # folder is referenced in tast "Zsh config - Insert initial custom config in .zshrc (env_user)" further below
+    - name: Zsh config - create completion cache directory
+      ansible.builtin.file:
+        path: "{{ ansible_facts['env']['HOME'] }}/.zsh/cache"
+        owner: "{{ ansible_facts['env']['USER'] }}"
+        group: "{{ ansible_facts['env']['USER'] }}"
+        mode: '0700'
+        state: directory
+
     # zsh creates file 'chpwd-recent-dirs' there
     - name: Zsh config - create home-local-share-zsh folder if it does not exist (env_user)
       ansible.builtin.file:
@@ -111,7 +120,7 @@
           # -----------------------------------------------
           # Prioritize system binaries to prevent brew overriding things like dbus
           # See: https://github.com/ublue-os/brew/blob/54b30cc07d3211fca65ca5cc724e9812c8c79b77/system_files/usr/lib/systemd/system/brew-upgrade.service#L17-L22
-          if [[ $- == *i* && -z "${HOMEBREW_PREFIX:-}" && -d /home/linuxbrew/.linuxbrew && ! "$PATH" =~ "/home/linuxbrew.linuxbrew" ]]; then
+          if [[ $- == *i* && -z "${HOMEBREW_PREFIX:-}" && -d /home/linuxbrew/.linuxbrew && ":$PATH:" != *":/home/linuxbrew/.linuxbrew/bin:"* ]]; then
             eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv | grep -Ev '\bPATH=')"
             HOMEBREW_PREFIX="${HOMEBREW_PREFIX:-/home/linuxbrew/.linuxbrew}"
             export PATH="${PATH}:${HOMEBREW_PREFIX}/bin:${HOMEBREW_PREFIX}/sbin"
@@ -313,43 +322,67 @@
           # grep
           alias grep='grep --color=auto'
 
+          # cp
           alias cp="cp -i"        # Confirm before overwriting something
+
+          # df # free
           alias df='df -h'        # Human-readable sizes
           alias free='free -m'    # Show sizes in MB
 
-          # File and Dir colors for ls and other outputs, ls + eza/exa options
-          LS_OPTIONS=(--color=auto --group-directories-first)  # Zsh-Array
-          EZA_OPTIONS=(--icons --group --time-style=long-iso)  # Zsh-Array  # '--group' und '--time-style' nur bei '-l'; dann schon dabei
-          eval "$(dircolors -b)"
-
-          # ls -> eza oder exa - list directory contents
-          if command -v eza >/dev/null 2>&1; then
-              alias ls='eza ${LS_OPTIONS[@]} ${EZA_OPTIONS[@]}'
-          elif command -v exa >/dev/null 2>&1; then
-              alias ls='exa $LS_OPTIONS ${EZA_OPTIONS[@]}'
-          else
-              alias ls='ls $LS_OPTIONS'
+          # File and Dir colors for ls and other outputs
+          if command -v dircolors >/dev/null 2>&1; then
+            eval "$(dircolors -b)"
           fi
 
-          alias ll='ls -la --ignore-glob ..'  # show long listing of all except ".."
-          alias l='ls -la --ignore-glob .?*'  # show long listing but no hidden dotfiles except "." (rekursiv bis 1. Unterverzeichnis, mit dessen Inhalt)
-          # tree-view:
-          alias lst='ls --tree'           # lst = ls tree
-          alias lstl='lst --long'         # lstl = ls tree long
-          alias lstla='lstl --all'        # lstla = ls tree long all
-          alias lstlale='lstla --level'   # lstlale = ls tree long all level   # Aufruf: lstlale 3 (entspricht: ls --tree --long --all --level 3 )
-          alias lstle='lst --level'       # lstle = ls tree level              # Aufruf: lstle 3   (entspricht: ls --tree --level 3)
+          LS_OPTIONS=(--color=auto --group-directories-first)
+          EXX_OPTIONS=(--icons --group --time-style=long-iso) # '--group' und '--time-style' nur bei '-l'; dann schon dabei
+
+          # eza und exa unterstützen --ignore-glob; GNU ls nicht
+          # GNU ls unterstützt stattdessen --ignore=PATTERN, nicht --ignore-glob.
+          # GNU ls unterstützt kein --tree
+
+          # eza / exa / GNU ls - Options
+          if command -v eza >/dev/null 2>&1; then
+            alias ls='eza "${LS_OPTIONS[@]}" "${EXX_OPTIONS[@]}"'
+          elif command -v exa >/dev/null 2>&1; then
+            alias ls='exa "${LS_OPTIONS[@]}" "${EXX_OPTIONS[@]}"'
+          else
+            # GNU ls fallback
+            alias ls='ls "${LS_OPTIONS[@]}"'
+          fi
+
+          # Directory listing and tree view
+          if command -v eza >/dev/null 2>&1 || command -v exa >/dev/null 2>&1; then
+            # Directory listings
+            alias ll='ls -la' # Long listing, including hidden file
+            alias l='ls -l'   # Long listing, excluding hidden file
+
+            # Tree view
+            alias lst='ls --tree'
+            alias lstl='lst --long'         # ls tree long
+            alias lstla='lstl --all'        # ls tree long all
+            alias lstlale='lstla --level'   # lstlale = ls tree long all level   # Aufruf: lstlale 3 (entspricht: ls --tree --long --all --level 3
+            alias lstle='lst --level'       # lstle = ls tree level              # Aufruf: lstle 3   (entspricht: ls --tree --level 3
+
+          else
+            # GNU ls
+            # Directory listings
+            alias ll="ls -la --ignore='..'"   # show long listing of all except ".."
+            alias l="ls -la --ignore='.?*'"   # show long listing but no hidden dotfiles, except "." (rekursiv bis 1. Unterverzeichnis, mit dessen Inhalt)
+          fi
 
           # lsblk - list block devices
-          alias lsblku='lsblk -o NAME,MAJ:MIN,UUID,RM,SIZE,FSTYPE,RO,TYPE,MOUNTPOINTS --paths' # u.a. mit UUID und FSTYPE
-          alias lsblkf='lsblk --fs --paths' # u.a. mit: filesystem info, UUID und full device paths
+          if command -v lsblk >/dev/null 2>&1; then
+            alias lsblku='lsblk -o NAME,MAJ:MIN,UUID,RM,SIZE,FSTYPE,RO,TYPE,MOUNTPOINTS --paths' # u.a. mit UUID und FSTYPE
+            alias lsblkf='lsblk --fs --paths' # u.a. mit: filesystem info, UUID und full device paths
+          fi
 
           # cat -> bat # concatenate files and print on the standard output
           if command -v bat >/dev/null 2>&1; then
-              alias cat='bat --plain' # --force-colorization
-              alias catp='cat --paging=never' # --force-colorization
-              alias catn='bat --number' # --force-colorization
-              alias catf='bat --style="full"' # --force-colorization
+            alias cat='bat --plain' # --force-colorization
+            alias catp='cat --paging=never' # --force-colorization
+            alias catn='bat --number' # --force-colorization
+            alias catf='bat --style="full"' # --force-colorization
           fi
 
     - name: Zsh config - custom alias definitions - mount pCloud (env_user)
@@ -394,7 +427,7 @@
           # ------------------
           # if 'direnv' and 'uv' are installed, create a .envrc file containing/adding 'layout uv'
           if command -v direnv >/dev/null 2>&1 && command -v uv >/dev/null 2>&1; then
-            alias direnvuv='if [[ ! -f .envrc ]]; then touch .envrc; direnv allow; fi; grep -q "^layout uv$" .envrc || echo "layout uv" >> .envrc'
+            alias direnvuv='if [[ ! -f .envrc ]]; then touch .envrc; fi; grep -q "^layout uv$" .envrc || echo "layout uv" >> .envrc'; direnv allow;
           fi
 
     - name: Zsh config - custom alias definitions - tasks of ansible playbook using 'tags' (env_user)
