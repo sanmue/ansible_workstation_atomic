@@ -8,28 +8,14 @@
 # jmespath + psutil: required by community.general.dconf
 # jmespath # community.general.json_query: to be able to run json_query filter
 
-PyGObject # for ansible community.general.dconf module - optional requirement, may become non-optional in the future
-
 # packaging # Requirement for ansible community.general.pipx module # pipx currently not used
 
-# ### ----------------------
-# ### docker, helm
-# ### ----------------------
-
-# Tree sitter stuff über Zed selbst
-# -> daher auskommentiert:
-# tree-sitter-dockerfile # Zed Extension: Dockerfile
-# tree-sitter-yaml # Zed Extension: Dockerfile
-# tree-sitter-go # Zed Extension: Helm
-
-# ### ----------------------
-# ### Others
-# ### ----------------------
-
-# Tree sitter stuff über Zed selbst
-# -> daher auskommentiert:
-# tree-sitter-bash # Zed Extension: Bash, Env
-# tree-sitter-html # Zed Extension: Html
-# tree-sitter-markdown # Zed Extension: Markdown
-# tree-sitter-sql
-# tree-sitter-requirements # Zed Extension: tree-sitter-requirements (Python requirements and constraints)
+# PyGObject # for ansible community.general.dconf module - optional requirement, may become non-optional in the future
+# - Fehler bei installation dependency "pycaro":
+# - Run-time dependency cairo found: NO  (tried pkg-config and cmake)
+# - ../cairo/meson.build:31:12: ERROR: Dependency "cairo" not found (tried pkg-config and cmake)
+# - Encountered error while generating package metadata. -> pycairo
+# 
+# rpm-ostree search cairo
+# - cairo-devel : Development files for cairo
+# - do not want to layer package as long as only optional requirement for community.general.dconf module
