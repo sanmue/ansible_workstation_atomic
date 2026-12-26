@@ -6,7 +6,9 @@
 
 # moved to start.sh (uv tool install anible-core --with ...):
 # jmespath + psutil: required by community.general.dconf
-# jmespath # community.general.json_query: to be able to run json_query filter
+# Dakota: psutil missing (despite start.sh (uv tool install anible-core --with ...)), which leads to an error
+jmespath # community.general.json_query: to be able to run json_query filter
+psutil # Cross-platform lib for process and system monitoring.
 
 # packaging # Requirement for ansible community.general.pipx module # pipx currently not used
 
