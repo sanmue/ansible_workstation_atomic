@@ -8,28 +8,28 @@
 # jmespath + psutil: required by community.general.dconf
 # jmespath # community.general.json_query: to be able to run json_query filter
 
-# PyGObject # for ansible community.general.dconf module - optional requirement, may become non-optional in the future
+PyGObject # for ansible community.general.dconf module - optional requirement, may become non-optional in the future
 
 # packaging # Requirement for ansible community.general.pipx module # pipx currently not used
 
 # ### ----------------------
-# ### python
+# ### docker, helm
 # ### ----------------------
 
-# commented out until defined if / where needed:
-# html5lib
-# lxml
-# psutil
-# pyarrow
+# Tree sitter stuff über Zed selbst
+# -> daher auskommentiert:
+# tree-sitter-dockerfile # Zed Extension: Dockerfile
+# tree-sitter-yaml # Zed Extension: Dockerfile
+# tree-sitter-go # Zed Extension: Helm
 
 # ### ----------------------
-# ### bash
+# ### Others
 # ### ----------------------
 
-tree-sitter-bash # Bash for Zed
-
-# ### ----------------------
-# ### docker
-# ### ----------------------
-
-tree-sitter-dockerfile # Dockerfile Zed Extension
+# Tree sitter stuff über Zed selbst
+# -> daher auskommentiert:
+# tree-sitter-bash # Zed Extension: Bash, Env
+# tree-sitter-html # Zed Extension: Html
+# tree-sitter-markdown # Zed Extension: Markdown
+# tree-sitter-sql
+# tree-sitter-requirements # Zed Extension: tree-sitter-requirements (Python requirements and constraints)
