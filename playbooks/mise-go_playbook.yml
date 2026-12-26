@@ -1,0 +1,40 @@
+---
+
+- name: Mise - Go
+  hosts: localhost
+  connection: local
+
+  tasks:
+    - name: Mise - Go - Check installed tools via mise
+      ansible.builtin.command:
+        argv:
+          - mise
+          - ls
+          - --installed
+          - --json
+      register: mise_installed_tools
+      changed_when: false
+
+    # Zed extension: Docker
+    - name: Mise - Go - Install Go
+      when: >-
+        'go' not in (mise_installed_tools.stdout | from_json)
+      ansible.builtin.command:
+        argv:
+          - mise
+          - use
+          - --global
+          - go@latest
+      changed_when: true
+
+    # Zed extension: Docker
+    # - name: Mise - Go - Install docker-language-server@latest from git
+    #   when: >-
+    #     'go:github.com/docker/docker-language-server/cmd/docker-language-server' not in (mise_installed_tools.stdout | from_json)
+    #   ansible.builtin.command:
+    #     argv:
+    #       - mise
+    #       - use
+    #       - --global
+    #       - go:github.com/docker/docker-language-server/cmd/docker-language-server@latest
+    #   changed_when: true
