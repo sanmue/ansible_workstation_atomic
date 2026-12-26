@@ -1,6 +1,6 @@
 ---
 
-- name: Node - npm
+- name: Mise - Node - npm
   hosts: localhost
   connection: local
   tasks:
@@ -8,7 +8,7 @@
 
     # eg.: export PATH=~/.local/share/mise/installs/node/latest/bin:$PATH
     # or: PATH=~/.local/share/mise/installs/node/<node-version>/bin
-    - name: Node - Get npm path
+    - name: Mise - Node - npm - Get npm path
       ansible.builtin.shell: |
         eval "$(mise activate bash)"
         dirname "$(which npm)"
@@ -16,12 +16,86 @@
       changed_when: false
 
     # Task does not work, if npm can not be found (not in path)
-    - name: Node - Install packages via npm (env_user)
+    # - name: Node - Install packages via npm
+    - name: Mise - Node - npm - Un-Install packages via npm
       community.general.npm:
-        name: yaml-language-server
+        name:
+          - bash-language-server # e.g. for Zed Extension "Bash"
+          - yaml-language-server
         # global: true # requires root privileges
         global: false
         path: "{{ ansible_facts['env']['HOME'] }}"
-        state: present
+        # state: present
+        state: absent
       environment:
         PATH: "{{ npm_bin_dir.stdout }}:{{ ansible_facts['env']['PATH'] }}"
+
+    - name: Mise - Node - npm - Check installed tools
+      ansible.builtin.command:
+        argv:
+          - mise
+          - ls
+          - --installed
+          - --json
+      register: mise_installed_tools
+      changed_when: false
+
+    # Zed extension: Helm
+    - name: Mise - Node - npm - Install YAML language server
+      when: >-
+        'npm:yaml-language-server' not in (mise_installed_tools.stdout | from_json)
+      ansible.builtin.command:
+        argv:
+          - mise
+          - use
+          - --global
+          - npm:yaml-language-server@latest
+      changed_when: true
+
+    # Zed extension: SQL
+    - name: Mise - Node - npm - Install sql-formatter
+      when: >-
+        'npm:sql-formatter' not in (mise_installed_tools.stdout | from_json)
+      ansible.builtin.command:
+        argv:
+          - mise
+          - use
+          - --global
+          - npm:sql-formatter@latest
+      changed_when: true
+
+    # Zed extension: Ansible
+    # - name: Mise - Node - npm - Install ansible language server
+    #   when: >-
+    #     'npm:ansible-language-server' not in (mise_installed_tools.stdout | from_json)
+    #   ansible.builtin.command:
+    #     argv:
+    #       - mise
+    #       - use
+    #       - --global
+    #       - npm:ansible-language-server@latest
+    #   changed_when: true
+
+    # Zed extension: Bash
+    # - name: Mise - Node - npm - Install bash language server
+    #   when: >-
+    #     'npm:bash-language-server' not in (mise_installed_tools.stdout | from_json)
+    #   ansible.builtin.command:
+    #     argv:
+    #       - mise
+    #       - use
+    #       - --global
+    #       - npm:bash-language-server@latest
+    #   changed_when: true
+
+    # Zed extension: Docker
+    # - name: Mise - Node - npm - Install dockerfile-language-server-nodejs
+    #   when: >-
+    #     'npm:dockerfile-language-server-nodejs' not in (mise_installed_tools.stdout | from_json)
+    #   ansible.builtin.command:
+    #     argv:
+    #       - mise
+    #       - use
+    #       - --global
+    #       - npm:dockerfile-language-server-nodejs@latest
+    #   changed_when: true
