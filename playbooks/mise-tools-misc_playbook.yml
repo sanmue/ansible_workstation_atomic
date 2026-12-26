@@ -1,0 +1,28 @@
+---
+
+- name: Mise - tools - misc
+  hosts: localhost
+  connection: local
+
+  tasks:
+    - name: Mise - tools - misc - Check installed tools via mise
+      ansible.builtin.command:
+        argv:
+          - mise
+          - ls
+          - --installed
+          - --json
+      register: mise_installed_tools
+      changed_when: false
+
+    # Zed extension: Helm
+    - name: Mise - tools - misc - Install helm_ls
+      when: >-
+        'go' not in (mise_installed_tools.stdout | from_json)
+      ansible.builtin.command:
+        argv:
+          - mise
+          - use
+          - --global
+          - helm_ls@latest
+      changed_when: true
