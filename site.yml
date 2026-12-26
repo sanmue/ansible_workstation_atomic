@@ -21,21 +21,27 @@
 - name: Import CLI packages playbook
   ansible.builtin.import_playbook: playbooks/cli-packages_playbook.yml
 
+- name: Import mise Python playbook
+  ansible.builtin.import_playbook: playbooks/mise-python_playbook.yml
+
 - name: Import mise Node.js playbook
   ansible.builtin.import_playbook: playbooks/mise-node_playbook.yml
 
-- name: Import mise Python playbook
-  ansible.builtin.import_playbook: playbooks/mise-python_playbook.yml
+# Run after mise-node_playbook.yml
+- name: Import mise Node.js npm playbook
+  ansible.builtin.import_playbook: playbooks/mise-node-npm_playbook.yml
+
+- name: Import mise Go playbook
+  ansible.builtin.import_playbook: playbooks/mise-go_playbook.yml
+
+- name: Import mise tools misc
+  ansible.builtin.import_playbook: playbooks/mise-tools-misc_playbook.yml
 
 - name: Import uv Python playbook
   ansible.builtin.import_playbook: playbooks/uv-python-tool_playbook.yml
 
 - name: Import pip Python playbook
   ansible.builtin.import_playbook: playbooks/pip-python-lib_playbook.yml
-
-# Must run after mise-node_playbook.yml
-- name: Import Node.js npm playbook
-  ansible.builtin.import_playbook: playbooks/node-npm_playbook.yml
 
 - name: Import nnn plugins playbook
   ansible.builtin.import_playbook: playbooks/nnn-plugins_playbook.yml
