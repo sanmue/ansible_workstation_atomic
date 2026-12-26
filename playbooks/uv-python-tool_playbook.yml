@@ -9,13 +9,15 @@
   vars:
     # tools that do not need an "--with-executable-from" or "--with"
     uv_python_tools:
-      - gputaskman
-      - sshclick
       - cst-lsp
       - docutils
+      - gputaskman
       - pip3-autoremove
       - "python-lsp-server[all]"
       - ruff
+      - sshclick
+      - tombi # TOML Toolkit, provides a Formatter, Linter, and Language Server
+      - ty # An extremely fast Python type checker and language server, written in Rust.
       - yamllint
 
   tasks:
