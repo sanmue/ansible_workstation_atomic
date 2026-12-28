@@ -631,6 +631,29 @@
             }
           fi
 
+    - name: Zsh config - functions - miseuv - python project
+      ansible.builtin.blockinfile:
+        path: "{{ ansible_facts['env']['HOME'] }}/.zshrc"
+        backup: false
+        marker: "### {mark} 'miseuv function' - ANSIBLE MANAGED BLOCK ###"
+        block: |
+          # ------------------
+          # miseuv function
+          # ------------------
+          miseuv() {
+            # if 'mise' and 'uv' are installed, copy python-mise-uv template to current Python project folder (as mise.toml)
+            if command -v mise >/dev/null 2>&1 && command -v uv >/dev/null 2>&1; then
+              local MISE_UV_SOURCE="$HOME/.config/mise/templates/python-mise-uv.toml"
+              local MISE_UV_TARGET="./mise.toml"
+
+              if [[ ! -f "${MISE_UV_SOURCE}" ]]; then printf 'Error: file not found: %s\n' "${MISE_UV_SOURCE}" >&2; return 1; fi
+              if [[ -f "${MISE_UV_TARGET}" || -L "${MISE_UV_TARGET}" ]]; then printf 'WARNING: target already exists: %s\n' "${MISE_UV_TARGET}" >&2; return 1; fi
+
+              echo -e "Rsync: '${MISE_UV_SOURCE}' to '${MISE_UV_TARGET}'"
+              rsync -Pv "${MISE_UV_SOURCE}" "${MISE_UV_TARGET}"
+            fi
+          }
+
     # https://wiki.archlinux.org/title/Systemd/User#PATH
     - name: Zsh config - systemd user import-environment (env_user)
       ansible.builtin.blockinfile:

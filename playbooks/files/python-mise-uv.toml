@@ -1,0 +1,72 @@
+[hooks]
+enter = { task = "init" }
+
+[tasks.sync]
+description = "Synchronize existing Python project environment (uv)"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ -f pyproject.toml ]]; then
+    echo ">_ Synchronizing Python project environment (uv)..."
+    uv sync
+else
+    echo ">_ No 'pyproject.toml' found, will not synchronize Python project environment (uv)"
+fi
+"""
+
+[tasks.init]
+description = "Initialize Python project and sync Pyhton project environment (uv)"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ ! -f pyproject.toml ]]; then
+    echo ">_ Initializing Python project (uv)..."
+    uv init
+else
+    echo ">_ File 'pyproject.toml' already exists, NOT running 'uv init'."
+fi
+
+mise run sync
+"""
+
+[tasks.pin]
+description = "Pin Python version, install and synchronize (uv + mise)"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# -ne 1 ]]; then
+    echo "Usage: mise run pin <python-version>" >&2
+    exit 2
+fi
+
+python_version="$1"
+
+echo ">_ Pinning Python version to '${python_version}' (uv)..."
+uv python pin "${python_version}"
+
+echo ">_ Installing Python version '${python_version}' if necessary (mise)..."
+mise install
+
+mise run sync
+"""
+
+[settings]
+# Read Python version from .python-version created by 'uv' tool:
+idiomatic_version_file_enable_tools = ["python"]
+
+# Automatically create/source uv virtual environment, using the Python mise selected:
+python.uv_venv_auto = "create|source"
+
+[settings.status]
+# Shell prompt - In a shell with mise activate - <https://mise.jdx.dev/tips-and-tricks.html#shell-prompt>
+# Print what changes when you enter a project
+show_tools = true
+show_env = true
+
+[env]
+# uv can still choose a Python it downloaded itself over the one mise installed.
+# -> Force uv (uv sync and uv run) to use mise-managed Python by setting UV_PYTHON to its path:
+UV_PYTHON = { value = "{{ tools.python.path }}", tools = true }

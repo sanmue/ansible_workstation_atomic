@@ -60,6 +60,12 @@
 - name: Import direnv configuration playbook
   ansible.builtin.import_playbook: playbooks/direnv-config_playbook.yml
 
+- name: Import mise uv configuration playbook
+  ansible.builtin.import_playbook: playbooks/mise-config_playbook.yml
+
+- name: Import uv configuration playbook
+  ansible.builtin.import_playbook: playbooks/uv-config_playbook.yml
+
 - name: Import rclone configuration playbook
   ansible.builtin.import_playbook: playbooks/rclone-config_playbook.yml
 
@@ -68,9 +74,6 @@
 
 - name: Import Syncthing configuration playbook
   ansible.builtin.import_playbook: playbooks/syncthing-config_playbook.yml
-
-- name: Import uv configuration playbook
-  ansible.builtin.import_playbook: playbooks/uv-config_playbook.yml
 
 - name: Import Vim configuration playbook
   ansible.builtin.import_playbook: playbooks/vim-config_playbook.yml

@@ -1,0 +1,25 @@
+---
+
+- name: Mise config
+  hosts: localhost
+  connection: local
+
+  vars:
+    template_dir: "{{ ansible_facts['env']['HOME'] }}/.config/mise/templates"
+    template_python_mise_uv: "python-mise-uv.toml"
+
+  tasks:
+    - name: Mise config - create mise template folder
+      tags: shellrc
+      ansible.builtin.file:
+        path: "{{ template_dir }}"
+        state: directory
+        owner: "{{ ansible_facts['env']['USER'] }}"
+        group: "{{ ansible_facts['env']['USER'] }}"
+        mode: "u=rwx,g=rx,o=rx"
+
+    - name: Mise config  - mise uv project template
+      ansible.builtin.copy:
+        src: "{{ template_python_mise_uv }}"
+        dest: "{{ template_dir }}/{{ template_python_mise_uv }}"
+        mode: '0644'

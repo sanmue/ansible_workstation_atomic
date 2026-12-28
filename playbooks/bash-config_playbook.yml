@@ -9,7 +9,7 @@
     shellrc_backup_retention_number: 10
 
   tasks:
-    - name: Bash config - create bashrc file (env_user)
+    - name: Bash config - create bashrc file
       ansible.builtin.file:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         state: touch
@@ -20,14 +20,14 @@
         access_time: preserve
 
     # disadvantage: also creates a backup if nothing changed # Alternative: everything in ONE blockinfile task
-    - name: Bash config - backup existing .bashrc (env_user)
+    - name: Bash config - backup existing .bashrc
       ansible.builtin.copy:
         src: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         dest: "{{ ansible_facts['env']['HOME'] }}/.bashrc.{{ ansible_facts['date_time']['iso8601_basic_short'] }}.bak"
         remote_src: true
         mode: preserve
 
-    - name: Bash config - find .bashrc backup files (env_user)
+    - name: Bash config - find .bashrc backup files
       ansible.builtin.find:
         paths: "{{ ansible_facts['env']['HOME'] }}"
         patterns: ".bashrc.*.bak"
@@ -41,7 +41,7 @@
           - "Gefundene Backups: {{ bashrc_backups.matched }}"
           - "Zu löschende Backups: {{ [bashrc_backups.matched | int - shellrc_backup_retention_number, 0] | max }}"
 
-    - name: Bash config - remove old .bashrc backup files (env_user)
+    - name: Bash config - remove old .bashrc backup files
       ansible.builtin.file:
         path: "{{ item.path }}"
         state: absent
@@ -52,7 +52,7 @@
       loop_control:
         label: "{{ item.path }}"
 
-    - name: Bash config - Insert/Update additional paths and config - homebrew (env_user)
+    - name: Bash config - Insert/Update additional paths and config - homebrew
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -69,7 +69,7 @@
             export PATH="${PATH}:${HOMEBREW_PREFIX}/bin:${HOMEBREW_PREFIX}/sbin"
           fi
 
-    - name: Bash config - Insert/Update additional paths and config - starship shell prompt (env_user)
+    - name: Bash config - Insert/Update additional paths and config - starship shell prompt
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -89,7 +89,7 @@
             # starship_precmd_user_func="set_win_title"
           fi
 
-    - name: Bash config - additional EXPORTS (env_user)
+    - name: Bash config - additional EXPORTS
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -129,7 +129,7 @@
               fi
           fi
 
-    - name: Bash config - custom alias definitions (env_user)
+    - name: Bash config - custom alias definitions
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -210,7 +210,7 @@
             alias catf='bat --style="full"' # --force-colorization
           fi
 
-    - name: Bash config - custom alias definitions - mount pCloud (env_user)
+    - name: Bash config - custom alias definitions - mount pCloud
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -223,7 +223,7 @@
             alias pcloudmnt='${HOME}/.local/bin/rclone_pCloud-Mnt.sh'
           fi
 
-    - name: Bash config - custom alias definitions - pip install or upgrade modules in requirements.txt (env_user)
+    - name: Bash config - custom alias definitions - pip install or upgrade modules in requirements.txt
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -241,7 +241,7 @@
         state: absent
         # replaced by tag uppipuv
 
-    - name: Bash config - custom alias definitions - direnv for uv init (env_user)
+    - name: Bash config - custom alias definitions - direnv for uv init
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -255,7 +255,7 @@
             alias direnvuv='if [[ ! -f .envrc ]]; then touch .envrc; fi; grep -q "^layout uv$" .envrc || echo "layout uv" >> .envrc; direnv allow;'
           fi
 
-    - name: Bash config - custom alias definitions - tasks of ansible playbook using 'tags' (env_user)
+    - name: Bash config - custom alias definitions - tasks of ansible playbook using 'tags'
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -287,7 +287,7 @@
             fi
           fi
 
-    - name: Bash config - custom alias definitions - 'zoxide' (env_user)
+    - name: Bash config - custom alias definitions - 'zoxide'
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -305,7 +305,7 @@
             fi
           fi
 
-    - name: Bash config - custom alias definitions - 'clamdscan' (env_user)
+    - name: Bash config - custom alias definitions - 'clamdscan'
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -318,7 +318,7 @@
             alias clamdscan='clamdscan --multiscan --infected --move=$HOME/.clamav/quarantine'
           fi
 
-    - name: Bash config - Insert/Update additional paths and config - default editor (env_user)
+    - name: Bash config - Insert/Update additional paths and config - default editor
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -333,7 +333,7 @@
             export SUDO_EDITOR=rvim
           fi
 
-    - name: Bash config - Insert/Update additional paths and config - user-bin (env_user)
+    - name: Bash config - Insert/Update additional paths and config - user-bin
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -359,7 +359,7 @@
             eval "$(mise activate bash)"
           fi
 
-    - name: Bash config - Insert/Update additional paths and config - uv (env_user)
+    - name: Bash config - Insert/Update additional paths and config - uv
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -373,7 +373,7 @@
             eval "$(uvx --generate-shell-completion bash)"
           fi
 
-    - name: Bash config - Insert/Update additional paths and config - zoxide (env_user)
+    - name: Bash config - Insert/Update additional paths and config - zoxide
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -388,7 +388,7 @@
             eval "$(zoxide init bash)"
           fi
 
-    - name: Bash config - Insert/Update additional paths and config - SSHClick (env_user)
+    - name: Bash config - Insert/Update additional paths and config - SSHClick
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -401,7 +401,7 @@
             eval "$(_SSHC_COMPLETE=bash_source sshc)"
           fi
 
-    - name: Bash config - Insert/Update additional paths and config - nnn (env_user)
+    - name: Bash config - Insert/Update additional paths and config - nnn
       tags: shellrc
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
@@ -457,8 +457,31 @@
             }
           fi
 
+    - name: Bash config - functions - miseuv - python project
+      ansible.builtin.blockinfile:
+        path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
+        backup: false
+        marker: "### {mark} 'miseuv function' - ANSIBLE MANAGED BLOCK ###"
+        block: |
+          # ------------------
+          # miseuv function
+          # ------------------
+          miseuv() {
+            # if 'mise' and 'uv' are installed, copy python-mise-uv template to current Python project folder (as mise.toml)
+            if command -v mise >/dev/null 2>&1 && command -v uv >/dev/null 2>&1; then
+              local MISE_UV_SOURCE="$HOME/.config/mise/templates/python-mise-uv.toml"
+              local MISE_UV_TARGET="./mise.toml"
+
+              if [[ ! -f "${MISE_UV_SOURCE}" ]]; then printf 'Error: file not found: %s\n' "${MISE_UV_SOURCE}" >&2; return 1; fi
+              if [[ -f "${MISE_UV_TARGET}" || -L "${MISE_UV_TARGET}" ]]; then printf 'WARNING: target already exists: %s\n' "${MISE_UV_TARGET}" >&2; return 1; fi
+
+              echo -e "Rsync: '${MISE_UV_SOURCE}' to '${MISE_UV_TARGET}'"
+              rsync -Pv "${MISE_UV_SOURCE}" "${MISE_UV_TARGET}"
+            fi
+          }
+
     # https://wiki.archlinux.org/title/Systemd/User#PATH
-    - name: Bash config - systemd user import-environment (env_user)
+    - name: Bash config - systemd user import-environment
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -470,7 +493,7 @@
           systemctl --user import-environment PATH
 
     # https://github.com/direnv/direnv/blob/master/docs/hook.md
-    - name: Bash config - direnv hook (env_user)
+    - name: Bash config - direnv hook
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
@@ -484,7 +507,7 @@
           fi
 
     # https://docs.atuin.sh/latest/guide/installation/#installing-the-binary
-    - name: Bash config - atuin (env_user)
+    - name: Bash config - atuin
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.bashrc"
         backup: false
