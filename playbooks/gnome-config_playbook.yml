@@ -25,32 +25,32 @@
         state: directory
         mode: "0777"
 
-    - name: Gnome config - Copy desktop-wallpaper file to local user-folder
-      ansible.builtin.copy:
-        src: "files/brad-huchteman-stone-mountain.jpg"
-        dest: "{{ ansible_facts['env']['HOME'] }}/.local/share/backgrounds/brad-huchteman-stone-mountain.jpg"
-        remote_src: true
-        owner: "{{ ansible_facts['env']['USER'] }}"
-        group: "{{ ansible_facts['env']['USER'] }}"
-        mode: u=rw,g=rw,o=rw
+    # - name: Gnome config - Copy desktop-wallpaper file to local user-folder
+    #   ansible.builtin.copy:
+    #     src: "files/brad-huchteman-stone-mountain.jpg"
+    #     dest: "{{ ansible_facts['env']['HOME'] }}/.local/share/backgrounds/brad-huchteman-stone-mountain.jpg"
+    #     remote_src: true
+    #     owner: "{{ ansible_facts['env']['USER'] }}"
+    #     group: "{{ ansible_facts['env']['USER'] }}"
+    #     mode: u=rw,g=rw,o=rw
 
-    - name: Gnome config - dconf - desktop background
-      community.general.dconf:
-        key: "/org/gnome/desktop/background/picture-uri"
-        value: "'file://{{ ansible_facts['env']['HOME'] }}/.local/share/backgrounds/brad-huchteman-stone-mountain.jpg'"
-        state: present
+    # - name: Gnome config - dconf - desktop background
+    #   community.general.dconf:
+    #     key: "/org/gnome/desktop/background/picture-uri"
+    #     value: "'file://{{ ansible_facts['env']['HOME'] }}/.local/share/backgrounds/brad-huchteman-stone-mountain.jpg'"
+    #     state: present
 
-    - name: Gnome config - dconf - desktop background dark
-      community.general.dconf:
-        key: "/org/gnome/desktop/background/picture-uri-dark"
-        value: "'file://{{ ansible_facts['env']['HOME'] }}/.local/share/backgrounds/brad-huchteman-stone-mountain.jpg'"
-        state: present
+    # - name: Gnome config - dconf - desktop background dark
+    #   community.general.dconf:
+    #     key: "/org/gnome/desktop/background/picture-uri-dark"
+    #     value: "'file://{{ ansible_facts['env']['HOME'] }}/.local/share/backgrounds/brad-huchteman-stone-mountain.jpg'"
+    #     state: present
 
-    - name: Gnome config - dconf - desktop screensaver background
-      community.general.dconf:
-        key: "/org/gnome/desktop/screensaver/picture-uri"
-        value: "'file://{{ ansible_facts['env']['HOME'] }}/.local/share/backgrounds/brad-huchteman-stone-mountain.jpg'"
-        state: present
+    # - name: Gnome config - dconf - desktop screensaver background
+    #   community.general.dconf:
+    #     key: "/org/gnome/desktop/screensaver/picture-uri"
+    #     value: "'file://{{ ansible_facts['env']['HOME'] }}/.local/share/backgrounds/brad-huchteman-stone-mountain.jpg'"
+    #     state: present
 
     # Power Saving - Automatic Screen Blank
     - name: Gnome config - dconf - idle-delay
