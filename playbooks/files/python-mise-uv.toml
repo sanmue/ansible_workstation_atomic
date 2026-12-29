@@ -1,25 +1,36 @@
-[hooks]
-enter = { task = "init" }
 
-[tasks.sync]
-description = "Synchronize existing Python project environment (uv)"
-run = """
-#!/usr/bin/env bash
-set -euo pipefail
+# --- replaced by "[deps.uv] auto = true": ---
+#[hooks]
+#enter = { task = "sync" }
+# --- ----------------------------------------
 
-if [[ -f pyproject.toml ]]; then
-    echo ">_ Synchronizing Python project environment (uv)..."
-    uv sync
-else
-    echo ">_ No 'pyproject.toml' found, will not synchronize Python project environment (uv)"
-fi
-"""
+[deps.uv]
+# as of 12/26: deps are experimental
+auto = true
+
+# --- tasks.sync not needed / replaced by "[deps.uv] auto = true": ---
+#[tasks.sync]
+#description = "Synchronize existing Python project environment (uv)"
+#run = """
+##!/usr/bin/env bash
+#set -euo pipefail
+## Synchronize existing Python project environment (uv)
+#if [[ -f pyproject.toml ]]; then
+#    echo ">_ Synchronizing Python project environment (uv)..."
+#    uv sync
+#else
+#    echo ">_ No 'pyproject.toml' found, will not synchronize Python project environment (uv)"
+#fi
+#"""
+# --- ----------------------------------------------------------------
 
 [tasks.init]
-description = "Initialize Python project and sync Pyhton project environment (uv)"
+description = "Initialize Python project and synchronize environment (uv)"
 run = """
 #!/usr/bin/env bash
 set -euo pipefail
+
+# Initialize Python project and synchronize environment (uv)
 
 if [[ ! -f pyproject.toml ]]; then
     echo ">_ Initializing Python project (uv)..."
@@ -28,7 +39,16 @@ else
     echo ">_ File 'pyproject.toml' already exists, NOT running 'uv init'."
 fi
 
-mise run sync
+# deps: The uv dependency provider requires uv.lock.
+if [[ ! -f uv.lock ]]; then
+    echo ">_ Creating Python project lockfile (uv)..."
+    uv lock
+fi
+
+# mise run sync  # would not use change-recognizion of "[deps.uv] auto = true"
+# Trigger mise dependency handling:
+mise deps install uv    # explicit installation/synchronization via uv-Provider
+                        # '...install uv' seems not needed, installs also autom. / also worked
 """
 
 [tasks.pin]
@@ -36,6 +56,8 @@ description = "Pin Python version, install and synchronize (uv + mise)"
 run = """
 #!/usr/bin/env bash
 set -euo pipefail
+
+# Pin Python version, install and synchronize (uv + mise)
 
 if [[ $# -ne 1 ]]; then
     echo "Usage: mise run pin <python-version>" >&2
@@ -47,22 +69,32 @@ python_version="$1"
 echo ">_ Pinning Python version to '${python_version}' (uv)..."
 uv python pin "${python_version}"
 
-echo ">_ Installing Python version '${python_version}' if necessary (mise)..."
-mise install
+# --- '[deps.uv] auto = true' / uv-Provider handles what \u2018mise install\u2019 and \u2018mise deps install uv --force\u2019 would do: ----
+#echo ">_ Installing Python version '${python_version}' if necessary (mise)..."
+#mise install
 
-mise run sync
+# mise run sync  # would not use change-recognizion of "[deps.uv] auto = true"
+# Guaranteed forced sync after pin:
+#mise deps install uv --force
+# --- -------------------------------------------------------------------------------------------------------------------
 """
 
 [settings]
+experimental = true
+
 # Read Python version from .python-version created by 'uv' tool:
 idiomatic_version_file_enable_tools = ["python"]
 
 # Automatically create/source uv virtual environment, using the Python mise selected:
-python.uv_venv_auto = "create|source"
+# Note from docs: Without a uv.lock the setting does nothing, so run uv lock or uv sync first.
+#
+# Hook 'enter' runs uv init und uv sync, but shell environment is already calculated before that / ul.lock did not exist at that time
+# -> venv not set, to activate venv you would have to cd .. and cd <project-folder>
+python.uv_venv_auto = "create|source" # Alternative: [env] _.python.venv
 
 [settings.status]
-# Shell prompt - In a shell with mise activate - <https://mise.jdx.dev/tips-and-tricks.html#shell-prompt>
 # Print what changes when you enter a project
+# requires mise activated in shell ((<https://mise.jdx.dev/tips-and-tricks.html#shell-prompt>))
 show_tools = true
 show_env = true
 
@@ -70,3 +102,5 @@ show_env = true
 # uv can still choose a Python it downloaded itself over the one mise installed.
 # -> Force uv (uv sync and uv run) to use mise-managed Python by setting UV_PYTHON to its path:
 UV_PYTHON = { value = "{{ tools.python.path }}", tools = true }
+
+#_.python.venv = { path = ".venv", create = true } # Alternative: [settings] python.uv_venv_auto
