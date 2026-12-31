@@ -482,12 +482,13 @@
             if [[ -f "${MISE_UV_TARGET}" || -L "${MISE_UV_TARGET}" ]]; then printf 'WARNING: target exists: %s\n' "${MISE_UV_TARGET}" >&2; return 1; fi
             if [[ ! -d "${MISE_UV_DIR}" ]]; then mkdir -p -- "${MISE_UV_DIR}" || return 1; fi
 
+            if ! command -v rsync >/dev/null 2>&1; then printf 'Error: rsync is not installed.\n' >&2; return 1; fi
             echo -e "Rsync: '${MISE_UV_SOURCE}' to '${MISE_UV_TARGET}'"
-            rsync -Pv "${MISE_UV_SOURCE}" "${MISE_UV_TARGET}"
+            rsync -Pv "${MISE_UV_SOURCE}" "${MISE_UV_TARGET}" || return $?
 
             printf '\n>_ >_ Subshell intializing: %s\n' "${MISE_UV_DIR}"
-            # subshell
             (
+              mise trust "${MISE_UV_DIR}" || exit $?
               cd -- "${MISE_UV_DIR}" || exit $?
               mise run init
             )
