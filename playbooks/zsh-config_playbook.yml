@@ -641,31 +641,42 @@
           # miseuv function
           # ------------------
           miseuv() {
-            # if 'mise' and 'uv' are installed, copy python-mise-uv template to current or specified Python project folder as mise.toml
+            # copy python-mise-uv template to specified Python project folder as mise.toml and initialize project
 
+            # check if required commands are available:
             if ! command -v uv >/dev/null 2>&1; then printf 'Error: uv is not installed.\n' >&2; return 1; fi
             if ! command -v mise >/dev/null 2>&1; then printf 'Error: mise is not installed.\n' >&2;  return 1; fi
-            # check number of parameters: 0 or 1 (path/foldername) allowed:
+            if ! command -v rsync >/dev/null 2>&1; then printf 'Error: rsync is not installed.\n' >&2; return 1; fi
+
+            # check number of parameters: allow zero or one argument (path/foldername):
             if [[ $# -gt 1 ]]; then  printf 'Usage: miseuv [project-directory]\n' >&2; return 2; fi
 
-            local MISE_UV_SOURCE="$HOME/.config/mise/templates/python-mise-uv.toml"
-            local MISE_UV_DIR="${1:-.}"  # uses default . (current folder) if no parameter set  # no parameter or empty string possible
-            local MISE_UV_TARGET="${MISE_UV_DIR%/}/mise.toml"  # '%' : entferne k�rzeste passende Muster am Ende Variablenwert  # '/': Muster
+            # init local variables:
+            local MISE_UV_SOURCE="$HOME/.config/mise/templates/python-mise-uv.toml"  # mise.toml project template to copy to project folder
+            local MISE_UV_DIR="${1:-.}"  # uses default . (current folder) if no parameter (folder name) set  # empty string possible
+            local MISE_UV_TARGET="${MISE_UV_DIR%/}/mise.toml"  # '%': Remove the shortest matching pattern at the end of the variable value  # '/': pattern
 
+            # Check if template file exists:
             if [[ ! -f "${MISE_UV_SOURCE}" ]]; then printf 'Error: file not found: %s\n' "${MISE_UV_SOURCE}" >&2; return 1; fi
+
+            # Do not overwrite an existing 'mise.toml' file / link:
             if [[ -f "${MISE_UV_TARGET}" || -L "${MISE_UV_TARGET}" ]]; then printf 'WARNING: target exists: %s\n' "${MISE_UV_TARGET}" >&2; return 1; fi
+
+            # Determine whether project directory already exists and create it if not:
             if [[ ! -d "${MISE_UV_DIR}" ]]; then mkdir -p -- "${MISE_UV_DIR}" || return 1; fi
 
-            if ! command -v rsync >/dev/null 2>&1; then printf 'Error: rsync is not installed.\n' >&2; return 1; fi
-            echo -e "Rsync: '${MISE_UV_SOURCE}' to '${MISE_UV_TARGET}'"
+            # copy template file to project folder:
+            printf "Rsync: '%s' to '%s'\n" "${MISE_UV_SOURCE}" "${MISE_UV_TARGET}"
             rsync -Pv "${MISE_UV_SOURCE}" "${MISE_UV_TARGET}" || return $?
 
-            printf '\n>_ >_ Subshell intializing: %s\n' "${MISE_UV_DIR}"
+            # initialize the project:
+            printf "\nSubshell: intializing '%s'\n" "${MISE_UV_DIR}"
             (
               mise trust "${MISE_UV_DIR}" || exit $?
               cd -- "${MISE_UV_DIR}" || exit $?
               mise run init
             )
+          }
           }
 
     # https://wiki.archlinux.org/title/Systemd/User#PATH
