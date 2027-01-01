@@ -677,7 +677,6 @@
               mise run init
             )
           }
-          }
 
     # https://wiki.archlinux.org/title/Systemd/User#PATH
     - name: Zsh config - systemd user import-environment (env_user)
